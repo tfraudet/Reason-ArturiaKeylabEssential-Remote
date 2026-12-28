@@ -13,6 +13,7 @@ Version 1.5
 * Pickup mode on the faders: after a device or channel bank change, a fader is ignored until it reaches the current value in Reason. Set `PICKUP_ENABLED = false` at the top of the `.lua` files to get the previous behaviour
 * The name and value of the parameter are displayed on the LCD for 2 seconds when a fader or an encoder is moved
 * `Part 1` / `Part 2` buttons select the next / previous keyboard shortcut variation, without manual setup
+* macOS installer
 * Tests of the codecs, lint of the remote maps and GitHub Action to run them
 
 ### Changed

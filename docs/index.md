@@ -22,6 +22,22 @@ Use one or the other, not both at the same time on the same MIDI ports.
 
 ### :one: Install the scripts
 
+#### With the macOS installer
+
+Quit Reason, then open the `.pkg` file available in the [releases](https://github.com/tfraudet/Reason-ArturiaKeylabEssential-Remote/releases) (from version 1.5).
+
+The installer is not signed, so macOS blocks it the first time: right-click the file and select `Open`. On macOS 15 and above, use `System Settings > Privacy & Security > Open Anyway`.
+
+To uninstall:
+
+```bash
+cd "/Library/Application Support/Propellerhead Software/Remote"
+sudo rm "Codecs/Lua Codecs/Arturia/Keylab61 Essential"*.lua* "Codecs/Lua Codecs/Arturia/KEYLAB61ESSENTIAL.png" "Maps/Arturia/Keylab61 Essential"*.remotemap
+sudo pkgutil --forget com.github.tfraudet.keylab-essential-remote
+```
+
+#### Manually
+
 To install the Remote scripts in your environment, the files in the `Remote` directory should be copied to your Propellerhead installation directory:
 
 * On MacOS

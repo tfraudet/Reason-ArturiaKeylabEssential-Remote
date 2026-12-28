@@ -47,6 +47,12 @@ lua tests/run.lua
 python3 tools/lint_remotemap.py
 ```
 
+To build the macOS installer in `dist/` (the version comes from `Keylab61 Essential.luacodec`):
+
+```bash
+installer/mac/build.sh
+```
+
 The Remote SDK also provides the *CodecTest* application, to load a codec and validate a remote map.
 
 ## Star History

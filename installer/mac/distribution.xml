@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+    <title>Reason Remote for Arturia KeyLab 61 Essential @VERSION@</title>
+    <welcome file="welcome.html" mime-type="text/html"/>
+    <conclusion file="conclusion.html" mime-type="text/html"/>
+    <options customize="never" require-scripts="false" hostArchitectures="x86_64,arm64"/>
+    <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
+    <choices-outline>
+        <line choice="remote"/>
+    </choices-outline>
+    <choice id="remote" title="Remote codecs and maps">
+        <pkg-ref id="com.github.tfraudet.keylab-essential-remote"/>
+    </choice>
+    <pkg-ref id="com.github.tfraudet.keylab-essential-remote" version="@VERSION@">remote.pkg</pkg-ref>
+</installer-gui-script>
