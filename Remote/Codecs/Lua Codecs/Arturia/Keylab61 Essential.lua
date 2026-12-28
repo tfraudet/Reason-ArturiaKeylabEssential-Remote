@@ -390,19 +390,20 @@ g_quartet_first_item = {
 	Grain = "pan-1-var-d",
 }
 
--- Send a button press for each jog wheel step, on devices where the wheel is mapped to a previous/next
--- pair of buttons. Return false if the wheel must be handled as a delta by the auto inputs.
+-- Send a button press for each jog wheel step, for devices where the wheel is mapped to a previous/next
+-- pair of buttons. remote.is_item_enabled can't tell if they are mapped: it is always false for these items,
+-- which have no output. So the press is always sent, and the auto inputs then send the delta: Reason ignores
+-- the one that is not mapped. A scope of the map must not use both for the same wheel.
 function jog_wheel_as_buttons(event, value, prev_name, next_name)
+	if value == 64 then
+		return
+	end
 	local item_index = g_index[next_name]
 	if value < 64 then
 		item_index = g_index[prev_name]
 	end
-	if value == 64 or not remote.is_item_enabled(item_index) then
-		return false
-	end
 	remote.handle_input({ time_stamp=event.time_stamp, item=item_index, value=1 })
 	remote.handle_input({ time_stamp=event.time_stamp, item=item_index, value=0 })
-	return true
 end
 
 function remote_process_midi(event)  -- handle incoming midi event
@@ -417,10 +418,12 @@ function remote_process_midi(event)  -- handle incoming midi event
 	end
 
 	if event[2] == 114 then		-- 72, jog wheel when "Preset" is selected
-		return jog_wheel_as_buttons(event, event[3], "preset-prev", "preset-next")
+		jog_wheel_as_buttons(event, event[3], "preset-prev", "preset-next")
+		return false
 	end
 	if event[2] == 112 then		-- 70, jog wheel when "Cat" is selected
-		return jog_wheel_as_buttons(event, event[3], "cat-prev", "cat-next")
+		jog_wheel_as_buttons(event, event[3], "cat-prev", "cat-next")
+		return false
 	end
 
 	-- on Quartet, the parameters controlled by the encoders depend on the selected effect

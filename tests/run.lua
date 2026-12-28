@@ -88,16 +88,11 @@ host:refresh()
 equal(host:midi(0xb0, 0x49, 48), "", "ignored after a device change")
 equal(host:midi(0xb0, 0x55, 48), "master-volume=48", "unmapped fader is not filtered")
 
--- Jog wheel
-equal(host:midi(0xb0, 0x72, 0x41), "preset-jog-wheel=1", "wheel as delta")
-equal(host:midi(0xb0, 0x72, 0x3e), "preset-jog-wheel=-2", "fast wheel as delta")
-host:map("preset-prev", "Select Previous Sound", 0)
-host:map("preset-next", "Select Next Sound", 0)
-host:map("cat-prev", "Select Previous Category", 0)
-host:map("cat-next", "Select Next Category", 0)
-equal(host:midi(0xb0, 0x72, 0x41), "preset-next=1 preset-next=0", "wheel as next button")
-equal(host:midi(0xb0, 0x72, 0x3f), "preset-prev=1 preset-prev=0", "wheel as previous button")
-equal(host:midi(0xb0, 0x70, 0x3f), "cat-prev=1 cat-prev=0", "category wheel")
+-- Jog wheel: both the button press and the delta are sent, Reason ignores the one that is not mapped
+equal(host:midi(0xb0, 0x72, 0x41), "preset-next=1 preset-next=0 preset-jog-wheel=1", "preset wheel to the right")
+equal(host:midi(0xb0, 0x72, 0x3e), "preset-prev=1 preset-prev=0 preset-jog-wheel=-2", "fast preset wheel to the left")
+equal(host:midi(0xb0, 0x70, 0x41), "cat-next=1 cat-next=0 cat-jog-wheel=1", "category wheel to the right")
+equal(host:midi(0xb0, 0x70, 0x3f), "cat-prev=1 cat-prev=0 cat-jog-wheel=-1", "category wheel to the left")
 
 -- Quartet
 host = keyboard()

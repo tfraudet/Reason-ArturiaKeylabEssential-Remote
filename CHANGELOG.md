@@ -25,7 +25,7 @@ Version 1.5
 
 * The pause/play button and its led follow the playback state in Reason, even when it is changed with the mouse or the record button
 * Jog wheel and DAW mode encoder moves lost or slowed down when turning fast
-* ID8: the jog wheel sends previous/next category and sound (to be confirmed on the hardware)
+* ID8: the jog wheel sends previous/next category and sound
 * Invalid message sent to the LCD when a name contains accents
 * Lua errors on Matrix and Quartet when the pattern or the effect is unknown
 

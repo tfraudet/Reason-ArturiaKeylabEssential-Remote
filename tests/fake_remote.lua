@@ -91,7 +91,8 @@ function new_host(path)
 		make_midi = make_midi,
 		trace = function() end,
 		get_time_ms = function() return host.time end,
-		is_item_enabled = function(i) return host.mapped[i] ~= nil end,
+		-- seen in Reason 13: false for a mapped item without output
+		is_item_enabled = function(i) return host.mapped[i] ~= nil and host.items[i].output ~= nil end,
 		get_item_name = function(i) return host.mapped[i] and host.mapped[i].name or "" end,
 		get_item_value = function(i)
 			assert(host.items[i].output == "value", "no output value for " .. host.items[i].name)
