@@ -31,8 +31,8 @@ Have a look to the [documentation](https://tfraudet.github.io/Reason-ArturiaKeyl
 * [Create TOC for GitHub markdown files](https://imthenachoman.github.io/nGitHubTOC/)
 * [LUA 5.0 documentation](http://www.lua.org/manual/5.0/.)
 * [LUA Script tutorial](https://wxlua.developpez.com/tutoriels/lua/general/cours-complet/)
-* [Midi reference tables](https://www.midi.org/specifications-old/category/reference-tables)
-* [Arturia Keylab Essential](https://www.arturia.com/support/keylab-essential-start)
+* [Midi reference tables](https://midi.org/summary-of-midi-1-0-messages)
+* [Arturia Keylab Essential](https://www.arturia.com/products/hybrid-synths/keylab-essential/resources)
 
 ## History
 

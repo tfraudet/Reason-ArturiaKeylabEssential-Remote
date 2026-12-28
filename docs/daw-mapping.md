@@ -30,12 +30,12 @@ The first line of the Arturia Keyboad LCD should display "Master (base ch)" and 
 
 | Arturia Keyboard surface | Reason Command | Comment |
 | -------------------------- | -------------- | ----------------------- |
-| Jog wheel | Loop locators | jog wheel is used to change the position of left&right loop locators (press the jog wheel to change the active loop locator) |
+| Jog wheel | Loop locators | jog wheel is used to change the position of left&right loop locators (press the jog wheel to change the active loop locator). The faster you turn, the further the locator moves |
 | Left Arrow | Tempo | Left & Right arrows buttons arround the jog wheel are use to change the tempo |
 | Right Arrow | Tempo | Left & Right arrows buttons arround the jog wheel are use to change the tempo |
 | Master fader| Master Section level | Change the Master Section level |
 | Encoder <1-8> | Channel <1-8> Pan | The group of 8 channels controlled are function of the base channel selected |
-| Fader <1-8> | Channel <1-8> Level | The group of 8 channels controlled are function of the base channel selected |
+| Fader <1-8> | Channel <1-8> Level | The group of 8 channels controlled are function of the base channel selected. See [fader pickup](./index.md) |
 | Part 1 | Next 8 Remote Base Channel | To select the next 8 remote channels that will be controlled at a given time |
 | Part 2 | Previous 8 Remote Base Channel | To select the previous 8 remote channels that will be controlled at a given time |
 

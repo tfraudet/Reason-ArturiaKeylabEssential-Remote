@@ -93,6 +93,16 @@ The faders are not motorized. When you select another device, or other channels,
 
 To disable the pickup, set `PICKUP_ENABLED = false` at the top of the two `.lua` files, then restart Reason.
 
+### :six: Parameter display
+
+When you move a fader or an encoder, the LCD shows the name and the value of the parameter for 2 seconds, then the device and patch names again. To change this duration, set `FEEDBACK_MS` (in milliseconds, 0 to disable) at the top of the two `.lua` files, then restart Reason.
+
+Characters that the LCD can't display, such as accents, are replaced by `?`.
+
+### Which device is controlled?
+
+The keyboard controls the device of the track selected in the sequencer, not the device selected in the rack (unless the surface is locked to a device). If a device has no track, such as a Matrix or an RPG-8, right-click it and select `Create Track`. The first line of the LCD shows the device that is controlled.
+
 ## Mapping between Arturia control surfaces and Reason
 
 * [DAW commands & Master Section mapping](./daw-mapping.md)
