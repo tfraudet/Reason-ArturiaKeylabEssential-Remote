@@ -4,7 +4,28 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.5] - 2026, December 2026
+
+### Added
+
+* Pickup mode on the faders: after a device or channel bank change, a fader is ignored until it reaches the current value in Reason. Set `PICKUP_ENABLED = false` at the top of the `.lua` files to get the previous behaviour
+* The name and value of the parameter are displayed on the LCD for 2 seconds when a fader or an encoder is moved
+* `Part 1` / `Part 2` buttons select the next / previous keyboard shortcut variation, without manual setup
+* macOS installer
+* Tests of the codecs, lint of the remote maps and GitHub Action to run them
+
+### Changed
+
+* The jog wheel and the DAW mode encoders take the speed of the rotation into account
+* Combinator: the jog wheel only uses `Select Patch Delta`
+
+### Fixed
+
+* The pause/play button and its led follow the playback state in Reason, even when it is changed with the mouse or the record button
+* Jog wheel and DAW mode encoder moves lost or slowed down when turning fast
+* ID8: the jog wheel sends previous/next category and sound
+* Invalid message sent to the LCD when a name contains accents
+* Lua errors on Matrix and Quartet when the pattern or the effect is unknown
 
 ## [1.4] - 2024, July 6
 
@@ -68,8 +89,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 Initial release
 
-[Unreleased]: https://github.com/tfraudet/Reason-ArturiaKeylabEssential-Remote/compare/v1.0...HEAD
-[1.0]: https://github.com/tfraudet/Reason-ArturiaKeylabEssential-Remote/releases/tag/1.0
+[Unreleased]: https://github.com/tfraudet/Reason-ArturiaKeylabEssential-Remote/compare/1.4...HEAD
+[1.0]: https://github.com/tfraudet/Reason-ArturiaKeylabEssential-Remote/releases/tag/v1.0
 [1.1]: https://github.com/tfraudet/Reason-ArturiaKeylabEssential-Remote/releases/tag/1.1
 [1.2]: https://github.com/tfraudet/Reason-ArturiaKeylabEssential-Remote/releases/tag/1.2
 [1.3]: https://github.com/tfraudet/Reason-ArturiaKeylabEssential-Remote/releases/tag/1.3
+[1.4]: https://github.com/tfraudet/Reason-ArturiaKeylabEssential-Remote/releases/tag/1.4
+[1.5]: https://github.com/tfraudet/Reason-ArturiaKeylabEssential-Remote/releases/tag/1.5

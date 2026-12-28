@@ -1,31 +1,157 @@
 --[[
 	Surface:	DAW Command Center of Arturia Keylab 61 Essential
 	Developer:	Thierry Fraudet
-	Version:	1.4
-	Date:		30/06/2024
+	Version:	1.5
+	Date:		28/12/2026
 
 ]]
 
--- init globals varaiables
-g_pause_play_button_state = "stop"
+-- Settings
+PICKUP_ENABLED = true		-- true: a fader is ignored until it reaches the current value in Reason. false: the value jumps
+PICKUP_TOLERANCE = 2		-- distance (0-127) under which a fader is considered to have reached the value
+PICKUP_GRACE_MS = 500		-- value changes received this soon after a move are the echo of that move
+FEEDBACK_MS = 2000			-- how long the parameter name and value stay on the LCD, 0 to disable
+
+-- init globals variables
+g_is_playing = false		-- playback state reported by Reason
+g_is_paused = false			-- playback has been stopped with the pause/play button
+g_delivered_play_led = 0
 g_active_loop_locator = "left"
 g_pause_play_button_index = 3
 g_stop_button_index = 2
 g_left_loop_index = 12
 g_right_loop_index = 13
 
-g_last_input_time=-2000
-g_last_input_item=nil
-
 g_lcd_line1_index = 35
 g_lcd_line2_index = 36
 g_lcd_line1_new_text = ""
-g_lcd_line1_old_text = ""
 g_lcd_line2_new_text = ""
-g_lcd_line2_old_text = ""
 
 g_part1_index = 15
 g_part2_index = 16
+
+-- Note: Reason runs codecs with Lua 5.0, so the operators # and % are not available.
+
+-- Index of each control surface item by name, filled by remote_init
+g_index = {}
+
+function build_index(items)
+	for i,item in ipairs(items) do
+		g_index[item.name] = i
+	end
+end
+
+-- ---------------------------------------------------------------------------
+-- Pickup: the faders are not motorized, so after a device change their position doesn't match the
+-- value in Reason. Moves are ignored until the fader reaches or crosses that value.
+-- ---------------------------------------------------------------------------
+g_pickup = {}
+
+function pickup_register(name)
+	g_pickup[g_index[name]] = { picked = false, position = nil, moved_at = -PICKUP_GRACE_MS, name = nil }
+end
+
+-- Called for each fader move, return true if the move must be ignored
+function pickup_blocks(item_index, value)
+	local control = g_pickup[item_index]
+	if not PICKUP_ENABLED or control == nil then
+		return false
+	end
+
+	local previous = control.position
+	control.position = value
+	if not remote.is_item_enabled(item_index) then
+		control.picked = false
+		return false
+	end
+
+	if not control.picked then
+		local target = remote.get_item_value(item_index)
+		local reached = math.abs(value - target) <= PICKUP_TOLERANCE
+		local crossed = previous ~= nil and (previous - target) * (value - target) <= 0
+		control.picked = reached or crossed
+	end
+
+	if control.picked then
+		control.moved_at = remote.get_time_ms()
+		return false
+	end
+	remote_on_auto_input(item_index)	-- show the value to reach on the LCD
+	return true
+end
+
+-- Called when Reason reports a change on a fader item: new device, new channel bank, automation...
+function pickup_host_change(item_index)
+	local control = g_pickup[item_index]
+	if control == nil then
+		return
+	end
+	if not remote.is_item_enabled(item_index) then
+		control.picked = false
+		control.name = nil
+		return
+	end
+
+	local name = remote.get_item_name(item_index)
+	local is_echo = name == control.name and (remote.get_time_ms() - control.moved_at) < PICKUP_GRACE_MS
+	control.name = name
+	if not is_echo then
+		control.picked = control.position ~= nil
+			and math.abs(control.position - remote.get_item_value(item_index)) <= PICKUP_TOLERANCE
+	end
+end
+
+-- ---------------------------------------------------------------------------
+-- LCD: lcd-1 and lcd-2 texts, temporarily replaced by the name and value of the last moved control
+-- ---------------------------------------------------------------------------
+g_feedback_items = {}
+g_last_input_time = 0
+g_last_input_item = nil
+
+g_base_line1 = ""
+g_base_line2 = ""
+g_display_line1 = ""
+g_display_line2 = ""
+g_delivered_line1 = ""
+g_delivered_line2 = ""
+
+function remote_on_auto_input(item_index)
+	if g_feedback_items[item_index] then
+		g_last_input_time = remote.get_time_ms()
+		g_last_input_item = item_index
+	end
+end
+
+function update_display()
+	-- a new device or patch name has priority over the feedback
+	if g_lcd_line1_new_text ~= g_base_line1 or g_lcd_line2_new_text ~= g_base_line2 then
+		g_base_line1 = g_lcd_line1_new_text
+		g_base_line2 = g_lcd_line2_new_text
+		g_last_input_item = nil
+	end
+
+	g_display_line1 = g_base_line1
+	g_display_line2 = g_base_line2
+	if g_last_input_item ~= nil then
+		if (remote.get_time_ms() - g_last_input_time) >= FEEDBACK_MS then
+			g_last_input_item = nil
+		elseif remote.is_item_enabled(g_last_input_item) then
+			local name = remote.get_item_name(g_last_input_item)
+			if name ~= nil and name ~= "" then
+				g_display_line1 = name
+				g_display_line2 = remote.get_item_text_value(g_last_input_item) or ""
+			end
+		end
+	end
+end
+
+function deliver_display(ret_events)
+	if g_display_line1 ~= g_delivered_line1 or g_display_line2 ~= g_delivered_line2 then
+		g_delivered_line1 = g_display_line1
+		g_delivered_line2 = g_display_line2
+		table.insert(ret_events, make_lcd_midi_message(g_display_line1, g_display_line2))
+	end
+end
 
 function remote_init(manufacturer, model)
 	local items = {
@@ -39,7 +165,7 @@ function remote_init(manufacturer, model)
 		{name="punch", input="button", output="value"},
 		{name="undo", input="button", output="value"},
 		{name="metro", input="button", output="value"},
-		{name="master-fader", input="value", min = 0, max = 127},
+		{name="master-fader", input="value", output="value", min=0, max=127},
 		{name="left-loop", input="delta"},
 		{name="right-loop", input="delta"},
 		{name="tempo", input="delta"},
@@ -49,28 +175,37 @@ function remote_init(manufacturer, model)
 		{name="next", input="button"},
 		{name="prev", input="button"},
 		
-		{name="fader-1", input="value", min=0, max=127},
-		{name="fader-2", input="value", min=0, max=127},
-		{name="fader-3", input="value", min=0, max=127},
-		{name="fader-4", input="value", min=0, max=127},
-		{name="fader-5", input="value", min=0, max=127},
-		{name="fader-6", input="value", min=0, max=127},
-		{name="fader-7", input="value", min=0, max=127},
-		{name="fader-8", input="value", min=0, max=127},
+		{name="fader-1", input="value", output="value", min=0, max=127},
+		{name="fader-2", input="value", output="value", min=0, max=127},
+		{name="fader-3", input="value", output="value", min=0, max=127},
+		{name="fader-4", input="value", output="value", min=0, max=127},
+		{name="fader-5", input="value", output="value", min=0, max=127},
+		{name="fader-6", input="value", output="value", min=0, max=127},
+		{name="fader-7", input="value", output="value", min=0, max=127},
+		{name="fader-8", input="value", output="value", min=0, max=127},
 
-		{name="encoder-1", input="delta"},
-		{name="encoder-2", input="delta"},
-		{name="encoder-3", input="delta"},
-		{name="encoder-4", input="delta"},
-		{name="encoder-5", input="delta"},
-		{name="encoder-6", input="delta"},
-		{name="encoder-7", input="delta"},
-		{name="encoder-8", input="delta"},
+		{name="encoder-1", input="delta", output="value", min=0, max=127},
+		{name="encoder-2", input="delta", output="value", min=0, max=127},
+		{name="encoder-3", input="delta", output="value", min=0, max=127},
+		{name="encoder-4", input="delta", output="value", min=0, max=127},
+		{name="encoder-5", input="delta", output="value", min=0, max=127},
+		{name="encoder-6", input="delta", output="value", min=0, max=127},
+		{name="encoder-7", input="delta", output="value", min=0, max=127},
+		{name="encoder-8", input="delta", output="value", min=0, max=127},
 
 		{name="lcd-1", output="text"},
 		{name="lcd-2", output="text"},
 	}
 	remote.define_items(items)
+
+	build_index(items)
+	pickup_register("master-fader")
+	g_feedback_items[g_index["master-fader"]] = true
+	for i=1,8 do
+		pickup_register("fader-"..i)
+		g_feedback_items[g_index["fader-"..i]] = true
+		g_feedback_items[g_index["encoder-"..i]] = true
+	end
 
 	local inputs = {
 		{pattern="9? 5F xx", name="record", value="x"},
@@ -83,7 +218,7 @@ function remote_init(manufacturer, model)
 		{pattern="9? 58 xx", name="punch", value="x"},
 		{pattern="9? 51 xx", name="undo", value="x"},
 		{pattern="9? 59 xx", name="metro", value="x"},
-		{pattern="E8 00 xx", name="master-fader", value="x"},
+		{pattern="E8 ?? xx", name="master-fader", value="x"},
 		{pattern="9? 63 7f", name="tempo", value="1000"},
 		{pattern="9? 62 7f", name="tempo", value="-1000"},
 
@@ -102,21 +237,21 @@ function remote_init(manufacturer, model)
 		{pattern="E6 ?? xx", name="fader-7", value="x"},
 		{pattern="E7 ?? xx", name="fader-8", value="x"},
 
-		{pattern="b? 10 <?x??>?", name="encoder-1", value="1-2*x"},
-		{pattern="b? 11 <?x??>?", name="encoder-2", value="1-2*x"},
-		{pattern="b? 12 <?x??>?", name="encoder-3", value="1-2*x"},
-		{pattern="b? 13 <?x??>?", name="encoder-4", value="1-2*x"},
-		{pattern="b? 14 <?x??>?", name="encoder-5", value="1-2*x"},
-		{pattern="b? 15 <?x??>?", name="encoder-6", value="1-2*x"},
-		{pattern="b? 16 <?x??>?", name="encoder-7", value="1-2*x"},
-		{pattern="b? 17 <?x??>?", name="encoder-8", value="1-2*x"},
+		{pattern="b? 10 <0y??>x", name="encoder-1", value="x*(1-2*y)"},
+		{pattern="b? 11 <0y??>x", name="encoder-2", value="x*(1-2*y)"},
+		{pattern="b? 12 <0y??>x", name="encoder-3", value="x*(1-2*y)"},
+		{pattern="b? 13 <0y??>x", name="encoder-4", value="x*(1-2*y)"},
+		{pattern="b? 14 <0y??>x", name="encoder-5", value="x*(1-2*y)"},
+		{pattern="b? 15 <0y??>x", name="encoder-6", value="x*(1-2*y)"},
+		{pattern="b? 16 <0y??>x", name="encoder-7", value="x*(1-2*y)"},
+		{pattern="b? 17 <0y??>x", name="encoder-8", value="x*(1-2*y)"},
 	}
 	remote.define_auto_inputs(inputs)
 
 	--Auto outputs
 	local outputs = {
 		{name="record", pattern="90 5F 0x"},
-		{name="play", pattern="90 5E xx"},
+		-- the play led is handled in remote_deliver_midi
 		{name="stop", pattern="90 5D xx"},
 		{name="rew", pattern="90 5B xx"},
 		{name="fwd", pattern="90 5C xx"},
@@ -152,7 +287,8 @@ end
 function remote_probe(manufacturer,model,prober)
 	-- Arturia Manufacturer SysEx ID Numbers is: 00 20 6b
 
-	-- Need to be rework, for hardware with multiple ports must be done programaticaly (see Remote SDK documentation page 26 & 27) 
+	-- Auto-detection is not reliable: the keyboard gives the same answer on its 'MIDI' and 'DAW' ports, and
+	-- the prober only knows port indexes. For hardware with multiple ports see the Remote SDK, section 6.3.5
 	assert(model == "Keylab61 Essential Control")
 	local controlRequest="f0 7e 7f 06 01 f7"  -- sysex de demande d'identification
 	local controlResponse="F0 7E 7F 06 02 00 20 6B 02 00 05 54 3D 02 01 01 F7"
@@ -161,68 +297,6 @@ function remote_probe(manufacturer,model,prober)
 		response=controlResponse
 	}
 
-	-- Auto-detection doesn't work properly, Arturia Keylab61 Essential answer the same sysex on the 2 ports 'MIDI Out' and 'DAW Out'
-	-- And remite_probe just pass port index, no way to know in a robust way if 'DAW Out' is the port answering
-
--- 	remote.trace("manufacturer is " .. manufacturer .. " \r")
--- 	remote.trace("model is " .. model .. " \r")
--- 	remote.trace("prober out_ports is " .. prober.out_ports .. " \r")
--- 	remote.trace("prober in_ports is " .. prober.in_ports .. " \r")
--- 	for key,value in pairs(prober) do
--- 		remote.trace(".... prober key " .. key .. "\r")
--- 	end
-
--- 	local function match_events(mask,events)
--- 		for i,event in ipairs(events) do
--- 			local res=remote.match_midi(mask,event)
--- 			if res~=nil then
--- 				return true
--- 			end
--- 		end
--- 		return false
--- 	end
-	
--- 	local request_events={remote.make_midi("f0 7e 7f 06 01 f7")}
--- 	local response="F0 7E 7F 06 02 00 20 6B 02 00 05 54 3D 02 01 01 F7"
-
--- 	local results={}
--- 	for outPortIndex = 1,prober.out_ports do
--- 		prober.midi_send_function(outPortIndex,request_events)
--- 		prober.wait_function(50)
--- 		local responding_ports={}
--- 		for inPortIndex = 1,prober.in_ports do
--- 		   local events=prober.midi_receive_function(inPortIndex)
--- 		   if match_events(response,events) then
--- 			table.insert(responding_ports,inPortIndex)
--- 			remote.trace("inPortIndex " .. inPortIndex.. " for outPortIndex " ..outPortIndex.. " as succefuly responded \r")
--- 			remote.trace(".... events port is " .. events[1].port .. "\r")
--- 		   end
--- 		end
--- 		if responding_ports[1]~=nil then
--- 		   local ins={ responding_ports[1] }
--- 		   if responding_ports[2]~=nil then
--- 		      -- Second in port is optional
--- 		      table.insert(ins,responding_ports[2])
--- 		   end
--- 		   local one_result={ in_ports=ins, out_ports={outPortIndex}}
--- 		   table.insert(results,one_result)
--- 		end
---        end
---        return results
-end
-
-function remote_on_auto_input(item_index) 
-	g_last_input_time=remote.get_time_ms()
-	g_last_input_item=item_index
-end
-
-function toggle_pause_play_button_state()
-	if g_pause_play_button_state == "play" then
-		g_pause_play_button_state = "pause" 
-	else
-		g_pause_play_button_state = "play"
-	end
-	return g_pause_play_button_state
 end
 
 function toggle_loop_locator()
@@ -235,26 +309,32 @@ function toggle_loop_locator()
 end
 
 function remote_process_midi(event)  -- handle incoming midi event
-	-- test if pause/play is pressed
-	ret = remote.match_midi("9? 5e 7f",event)
-	if ret~=nil then
-		g_pause_play_button_state = toggle_pause_play_button_state()
-		g_last_input_index = 3
-		if g_pause_play_button_state == "play" then
-			local msg={ time_stamp=event.time_stamp, item=g_pause_play_button_index, value=1 }
-			remote.handle_input(msg)
-		else
-			local msg={ time_stamp=event.time_stamp, item=g_stop_button_index, value=1 }
-			remote.handle_input(msg)
+	-- faders and master fader send pitch bend on channels 1 to 9
+	if event[1] >= 224 and event[1] <= 232 then
+		local name = "master-fader"
+		if event[1] < 232 then
+			name = "fader-"..(event[1] - 223)
 		end
+		return pickup_blocks(g_index[name], event[3])
+	end
+
+	-- test if pause/play is pressed: the action depends on the playback state in Reason
+	local ret = remote.match_midi("9? 5e 7f",event)
+	if ret~=nil then
+		local item_index = g_pause_play_button_index
+		g_is_paused = false
+		if remote.get_item_value(g_pause_play_button_index) > 0 then
+			item_index = g_stop_button_index
+			g_is_paused = true
+		end
+		remote.handle_input({ time_stamp=event.time_stamp, item=item_index, value=1 })
 		return true
 	end
 
 	--test if stop is pressed
 	ret = remote.match_midi("9? 5d 7f",event)
 	if ret~=nil then
-		g_pause_play_button_state = "stop"
-		g_last_input_index = 2;
+		g_is_paused = false
 		local msg={ time_stamp=event.time_stamp, item=g_stop_button_index, value=1}
 		remote.handle_input(msg)
 		return true
@@ -264,12 +344,11 @@ function remote_process_midi(event)  -- handle incoming midi event
 	ret = remote.match_midi("9? 54 7f",event)
 	if ret~=nil then
 		g_active_loop_locator = toggle_loop_locator()
-		-- remote_on_auto_input(event)
 		return true
 	end
 
 	--test if jog-wheel is turned
-	ret = remote.match_midi("B0 3C <?y??><???x>",event)
+	ret = remote.match_midi("B0 3C <0y??>x",event)
 	if ret~=nil then
 		if g_active_loop_locator == "left" then
 			local msg={ time_stamp=event.time_stamp, item=g_left_loop_index, value=ret.x*(1-2*ret.y)*15360 }
@@ -287,63 +366,40 @@ end
 function remote_set_state(changed_items) --handle incoming changes sent by Reason
 	for i,item_index in ipairs(changed_items) do
 		if item_index==g_lcd_line1_index then
-			--g_is_lcd_enabled=remote.is_item_enabled(item_index)
 			g_lcd_line1_new_text=remote.get_item_text_value(item_index)
 		end
 
-		if item_index==g_lcd_line2_index then
-			--g_is_lcd_enabled=remote.is_item_enabled(item_index)
+		if item_index==g_lcd_line2_index or item_index==g_part1_index or item_index==g_part2_index then
 			g_lcd_line2_new_text=remote.get_item_text_value(item_index)
 		end
 
-		if item_index==g_part1_index then
-			g_lcd_line2_new_text=""..remote.get_item_text_value(item_index)
+		if item_index==g_pause_play_button_index then
+			g_is_playing = remote.get_item_value(item_index) > 0
+			if g_is_playing then
+				g_is_paused = false
+			end
 		end
 
-		if item_index==g_part2_index then
-			g_lcd_line2_new_text=""..remote.get_item_text_value(item_index)
-		end
-
-
+		pickup_host_change(item_index)
 	end
-
+	update_display()
 end
 
 function remote_deliver_midi(max_bytes, port)
 	local ret_events={}
+	deliver_display(ret_events)
 
-	-- if there is a new message to display 
-	if (g_lcd_line1_new_text ~= g_lcd_line1_old_text) then
-		g_lcd_line1_old_text = g_lcd_line1_new_text
-		table.insert(ret_events,make_lcd_midi_message(g_lcd_line1_new_text, g_lcd_line2_old_text))
+	-- pause/play led: on when playing, dimmed when paused, off when stopped
+	local play_led = 0
+	if g_is_playing then
+		play_led = 127
+	elseif g_is_paused then
+		play_led = 16
 	end
-
-	-- if there is a new message to display 
-	if (g_lcd_line2_new_text ~= g_lcd_line2_old_text) then
-		g_lcd_line2_old_text = g_lcd_line2_new_text
-		table.insert(ret_events,make_lcd_midi_message(g_lcd_line1_old_text, g_lcd_line2_new_text))
+	if play_led ~= g_delivered_play_led then
+		g_delivered_play_led = play_led
+		table.insert(ret_events, remote.make_midi("f0 00 20 6b 7f 42 02 00 10 5e xx f7", { x=play_led }))
 	end
-
-	-- play_pause_button_state has 3 value: stop, pause, play
-	-- following the state, we send sysex to light the pause/play button led
-	if (g_last_input_index == 3) then
-		if g_pause_play_button_state == "play" then
-			pause_play_led_event = remote.make_midi('F0 00 20 6B 7F 42 02 00 10 5e 7f F7')
-		elseif g_pause_play_button_state == "pause" then
-			pause_play_led_event = remote.make_midi('F0 00 20 6B 7F 42 02 00 10 5e 10 F7')
-		else
-			pause_play_led_event = remote.make_midi('F0 00 20 6B 7F 42 02 00 10 5e 00 F7')
-		end
-		table.insert(ret_events,pause_play_led_event)
-	end
-
-	-- if stop is pressed, switch off the pause/play button led.
-	if (g_last_input_index == 2) then
-		pause_play_led_event = remote.make_midi('F0 00 20 6B 7F 42 02 00 10 5e 00 F7')
-		table.insert(ret_events,pause_play_led_event)
-	end
-
-	g_last_input_index = nil
 	return ret_events
 end
 
@@ -384,25 +440,29 @@ end
 --   ex: send abcdefgh ET aabcdefghi
 --      f0 00 20 6b 7f 42 04 00 60 01 61 62 63 64 65 66 67 68 00 02 61 61 62 63 64 65 66 67 68 69 00 F7 
 
+-- SysEx data bytes must stay below 0x80: replace each non printable or non ASCII (UTF-8) character by '?'
+function lcd_text(text)
+	text = string.gsub(text or "", "[\128-\191]", "")
+	text = string.gsub(text, "[^\32-\126]", "?")
+	return string.sub(text, 1, 16)
+end
+
+-- Return the bytes of the text in hexadecimal, each one preceded by a space
 function stringToHex(text)
 	local hexStringToReturn = ""
 	for i=1, string.len(text) do
-		if string.len(hexStringToReturn) > 0 then 
-			hexStringToReturn = hexStringToReturn .. " "
-		end
-		hexStringToReturn = hexStringToReturn .. string.format("%X", string.byte(text,i))   
+		hexStringToReturn = hexStringToReturn .. string.format(" %02X", string.byte(text,i))
 	end
 	return hexStringToReturn
 end
 
 function make_lcd_midi_message(line1, line2)
-	local sysex = "f0 00 20 6b 7f 42 04 00 60 01" .. stringToHex(string.sub(line1,1,16)) .. " 00 02" .. stringToHex(string.sub(line2,1,16)) .. " 00 f7"
-	local event=remote.make_midi(sysex)
-	return event
+	local sysex = "f0 00 20 6b 7f 42 04 00 60 01" .. stringToHex(lcd_text(line1)) .. " 00 02" .. stringToHex(lcd_text(line2)) .. " 00 f7"
+	return remote.make_midi(sysex)
 end
 
 function trace_event(event)
-	result = "Event: "
+	local result = "Event: "
 	result = result .. "port " .. event.port .. ", "
 	result = result .. (event.timestamp and ("timestamp " .. event.timestamp .. ", ") or "")
 	result = result .. (event.hi and ("hi " .. event.hi .. ", ") or "")

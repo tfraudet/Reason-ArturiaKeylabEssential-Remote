@@ -7,9 +7,36 @@ Remote is the Propellerheadʼs protocol for communication between hardware contr
 
 ![Arturia Keylab Essential Logo](https://medias.arturia.net/images/products/keylab-essential/keylab-essential-image.png)
 
+## Differences with the control surface included in Reason
+
+Recent versions of Reason include their own `KeyLab 49/61/88 Essential` control surface. This project is independent (its surfaces are named `Keylab61 Essential` and `Keylab61 Essential Control`) and adds:
+
+* control of the Master Section by groups of 8 channels, and of the FX returns
+* loop locators and tempo on the jog wheel and its arrow buttons
+* mapping of third-party Rack Extensions and keyboard shortcut variations
+* pickup mode on the faders
+
+Use one or the other, not both at the same time on the same MIDI ports.
+
 ## Installation
 
 ### :one: Install the scripts
+
+#### With the macOS installer
+
+Quit Reason, then open the `.pkg` file available in the [releases](https://github.com/tfraudet/Reason-ArturiaKeylabEssential-Remote/releases) (from version 1.5).
+
+The installer is not signed, so macOS blocks it the first time: right-click the file and select `Open`. On macOS 15 and above, use `System Settings > Privacy & Security > Open Anyway`.
+
+To uninstall:
+
+```bash
+cd "/Library/Application Support/Propellerhead Software/Remote"
+sudo rm "Codecs/Lua Codecs/Arturia/Keylab61 Essential"*.lua* "Codecs/Lua Codecs/Arturia/KEYLAB61ESSENTIAL.png" "Maps/Arturia/Keylab61 Essential"*.remotemap
+sudo pkgutil --forget com.github.tfraudet.keylab-essential-remote
+```
+
+#### Manually
 
 To install the Remote scripts in your environment, the files in the `Remote` directory should be copied to your Propellerhead installation directory:
 
@@ -52,13 +79,29 @@ C:/ProgramData/Propellerhead Software/Remote
 
 <img src="./images/SetupFinal.png" width="400">
 
-### :four: Set Keyboard Shortcut Variations
+### :four: Keyboard Shortcut Variations
 
-To change which keyboard shortcut variation is selected in Reason using the Arturia keyboard, map Previous/Next keyboard shortcut variation to `Arturia KeyLab 61 Essential` - `part2-prev/part1-next`
+The `Part 1` and `Part 2` buttons select the next and the previous keyboard shortcut variation. Since version 1.5 no setup is needed. With older versions, map Previous/Next keyboard shortcut variation to `Arturia KeyLab 61 Essential` - `part2-prev/part1-next`
 
 <img src="./images/SetKeyboardShortcutVariations.png" width="400">
 
-See [Reason doc](http://docs.propellerheads.se/reason10/wwhelp/wwhimpl/js/html/wwhelp.htm#context=EngOpManProjectPro&topic=PreferencesControlSurface) for more information
+See [Reason doc](https://docs.reasonstudios.com/reason13/introduction) for more information
+
+### :five: Fader pickup
+
+The faders are not motorized. When you select another device, or other channels, a fader is ignored until it reaches the current value in Reason, so the value doesn't jump. While the fader is ignored, the LCD shows the value to reach.
+
+To disable the pickup, set `PICKUP_ENABLED = false` at the top of the two `.lua` files, then restart Reason.
+
+### :six: Parameter display
+
+When you move a fader or an encoder, the LCD shows the name and the value of the parameter for 2 seconds, then the device and patch names again. To change this duration, set `FEEDBACK_MS` (in milliseconds, 0 to disable) at the top of the two `.lua` files, then restart Reason.
+
+Characters that the LCD can't display, such as accents, are replaced by `?`.
+
+### Which device is controlled?
+
+The keyboard controls the device of the track selected in the sequencer, not the device selected in the rack (unless the surface is locked to a device). If a device has no track, such as a Matrix or an RPG-8, right-click it and select `Create Track`. The first line of the LCD shows the device that is controlled.
 
 ## Mapping between Arturia control surfaces and Reason
 

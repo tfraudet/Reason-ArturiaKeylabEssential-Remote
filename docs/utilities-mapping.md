@@ -31,7 +31,7 @@ The 1 line of the Arturia Keyboard LCD should display "Combinator" and the secon
 
 ![Mixer 14:2 Logo](./images/Mixer14_2.png)
 
-The first line of the Arturia Keyboard LCD should display "Mixer 14:2" and  the second one "Ch1-8" or "Ch9-16" depending which variation is active.
+The first line of the Arturia Keyboard LCD should display "Mixer 14:2" and  the second one "Ch1-8" or "Ch9-14" depending which variation is active.
 
 | Arturia Keyboard surface | Reason Command | Comment |
 | -------------------------- | -------------- | ----------------------- |
@@ -101,7 +101,7 @@ The first line of the Arturia Keyboard LCD should display "Matrix" and the secon
 | Arturia Keyboard surface | Reason Command | Comment |
 | -------------------------- | -------------- | ----------------------- |
 | Encoder 1 | Resolution |  |
-| Jog Wheel | Banck / Pattern selection | when "Preset" is selected |
+| Jog Wheel | Bank / Pattern selection | when "Preset" is selected |
 
 ## Mapping with the Morphin XF Crossfader
 

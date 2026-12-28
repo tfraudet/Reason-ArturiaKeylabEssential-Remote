@@ -31,19 +31,29 @@ Have a look to the [documentation](https://tfraudet.github.io/Reason-ArturiaKeyl
 * [Create TOC for GitHub markdown files](https://imthenachoman.github.io/nGitHubTOC/)
 * [LUA 5.0 documentation](http://www.lua.org/manual/5.0/.)
 * [LUA Script tutorial](https://wxlua.developpez.com/tutoriels/lua/general/cours-complet/)
-* [Midi reference tables](https://www.midi.org/specifications-old/category/reference-tables)
-* [Arturia Keylab Essential](https://www.arturia.com/support/keylab-essential-start)
+* [Midi reference tables](https://midi.org/summary-of-midi-1-0-messages)
+* [Arturia Keylab Essential](https://www.arturia.com/products/hybrid-synths/keylab-essential/resources)
 
 ## History
 
 * [Changelog](./CHANGELOG.md)
 
-## Know bugs
+## Development
 
-* When Preset is selected, jog-wheel didn't change the preset selection (on ID8, Combinator)
-  * Workaround on Combinator has been to use `Select Patch Delta` remotable item and jog-wheel as delta control for now.
-* Part1/Part2/Live buttons didn't select group variations on map file
-  * workaround has been to use Keyboard Shortcut Variations for now.
+The codecs are tested without Reason, using a simulation of the Remote host. Reason runs them with Lua 5.0, so avoid newer syntax such as `#` and `%`.
+
+```bash
+lua tests/run.lua
+python3 tools/lint_remotemap.py
+```
+
+To build the macOS installer in `dist/` (the version comes from `Keylab61 Essential.luacodec`):
+
+```bash
+installer/mac/build.sh
+```
+
+The Remote SDK also provides the *CodecTest* application, to load a codec and validate a remote map.
 
 ## Star History
 

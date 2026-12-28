@@ -1,0 +1,19 @@
+name: Check
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y lua5.1
+      - name: Check the codecs syntax
+        run: find Remote -name '*.lua' -o -name '*.luacodec' | while read -r file; do luac5.1 -p "$file" || exit 1; done
+      - name: Test the codecs
+        run: lua5.1 tests/run.lua
+      - name: Check the remote maps
+        run: python3 tools/lint_remotemap.py
