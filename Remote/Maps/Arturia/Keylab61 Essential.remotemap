@@ -1556,7 +1556,7 @@ Define Group	Keyboard Shortcut Variations	Slot1	Slot2	Slot3	Slot4	Slot5	Slot6	Sl
 
 //	Control Surface Item	Key	Remotable Item	Scale	Mode
 Map	master-volume		Master Volume
-Map	right-arrow		Player Mode
+Map	right-arrow		Play Mode
 
 Map	fader-1		Filter Attack 1			Slot1
 Map	fader-2		Filter Decay 1			Slot1

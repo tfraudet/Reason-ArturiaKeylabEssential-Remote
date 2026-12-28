@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+* Mimic: the right arrow button changes the play mode, the name of the parameter was wrong
+
 ## [1.5] - 2026, December 28
 
 ### Added

@@ -692,6 +692,7 @@ The first line of the Arturia Keyboard LCD should display "Mimic (Slot #n)" with
 | Encoder 5 | Amp Velocity n | When "Slot #n" variation is active |
 | Encoder 6 | Amp Gain n | When "Slot #n" variation is active |
 | Encoder 7 | Pan n | When "Slot #n" variation is active |
+| Right arrow | Play Mode |  |
 | Part1 / Next| Keyboard Shortcut Variations | To select Slot #1 to #8 variation |
 | Part2 / Prev| Keyboard Shortcut Variations | To select Slot #1 to #8 variation |
 | Jog-wheel | Select Previous/Next Preset | when "Preset" is selected |
