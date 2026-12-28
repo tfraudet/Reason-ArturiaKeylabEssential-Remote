@@ -38,12 +38,16 @@ Have a look to the [documentation](https://tfraudet.github.io/Reason-ArturiaKeyl
 
 * [Changelog](./CHANGELOG.md)
 
-## Know bugs
+## Development
 
-* When Preset is selected, jog-wheel didn't change the preset selection (on ID8, Combinator)
-  * Workaround on Combinator has been to use `Select Patch Delta` remotable item and jog-wheel as delta control for now.
-* Part1/Part2/Live buttons didn't select group variations on map file
-  * workaround has been to use Keyboard Shortcut Variations for now.
+The codecs are tested without Reason, using a simulation of the Remote host. Reason runs them with Lua 5.0, so avoid newer syntax such as `#` and `%`.
+
+```bash
+lua tests/run.lua
+python3 tools/lint_remotemap.py
+```
+
+The Remote SDK also provides the *CodecTest* application, to load a codec and validate a remote map.
 
 ## Star History
 

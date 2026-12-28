@@ -7,6 +7,17 @@ Remote is the Propellerheadʼs protocol for communication between hardware contr
 
 ![Arturia Keylab Essential Logo](https://medias.arturia.net/images/products/keylab-essential/keylab-essential-image.png)
 
+## Differences with the control surface included in Reason
+
+Recent versions of Reason include their own `KeyLab 49/61/88 Essential` control surface. This project is independent (its surfaces are named `Keylab61 Essential` and `Keylab61 Essential Control`) and adds:
+
+* control of the Master Section by groups of 8 channels, and of the FX returns
+* loop locators and tempo on the jog wheel and its arrow buttons
+* mapping of third-party Rack Extensions and keyboard shortcut variations
+* pickup mode on the faders
+
+Use one or the other, not both at the same time on the same MIDI ports.
+
 ## Installation
 
 ### :one: Install the scripts
@@ -52,13 +63,19 @@ C:/ProgramData/Propellerhead Software/Remote
 
 <img src="./images/SetupFinal.png" width="400">
 
-### :four: Set Keyboard Shortcut Variations
+### :four: Keyboard Shortcut Variations
 
-To change which keyboard shortcut variation is selected in Reason using the Arturia keyboard, map Previous/Next keyboard shortcut variation to `Arturia KeyLab 61 Essential` - `part2-prev/part1-next`
+The `Part 1` and `Part 2` buttons select the next and the previous keyboard shortcut variation. Since version 1.5 no setup is needed. With older versions, map Previous/Next keyboard shortcut variation to `Arturia KeyLab 61 Essential` - `part2-prev/part1-next`
 
 <img src="./images/SetKeyboardShortcutVariations.png" width="400">
 
-See [Reason doc](http://docs.propellerheads.se/reason10/wwhelp/wwhimpl/js/html/wwhelp.htm#context=EngOpManProjectPro&topic=PreferencesControlSurface) for more information
+See [Reason doc](https://docs.reasonstudios.com/reason13/introduction) for more information
+
+### :five: Fader pickup
+
+The faders are not motorized. When you select another device, or other channels, a fader is ignored until it reaches the current value in Reason, so the value doesn't jump. While the fader is ignored, the LCD shows the value to reach.
+
+To disable the pickup, set `PICKUP_ENABLED = false` at the top of the two `.lua` files, then restart Reason.
 
 ## Mapping between Arturia control surfaces and Reason
 

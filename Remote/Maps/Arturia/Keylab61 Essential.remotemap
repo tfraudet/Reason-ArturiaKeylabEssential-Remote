@@ -2,14 +2,19 @@ Propellerhead Remote Mapping File
 File Format Version	1.0.0
 Control Surface Manufacturer	Arturia
 Control Surface Model	Keylab61 Essential
-Map Version	1.4.0
+Map Version	1.5.0
 
-//This is a remote map template for the Arturia KEYLAB61 Essential Keyboard and Reason 10
+//This is a remote map template for the Arturia KEYLAB61 Essential Keyboard and Reason 13
+
+Scope	Propellerheads	Reason Document
+//	Control Surface Item	Key	Remotable Item	Scale	Mode
+Map	part1-next		Select Next Keyboard Shortcut Variation
+Map	part2-prev		Select Previous Keyboard Shortcut Variation
 
 Scope	Propellerheads	Master Keyboard			
 //	Control Surface Item	Key	Remotable Item	Scale	Mode
-Map	keyboard		Keyboard
-Map	pitch bend		Pitch Bend
+Map	Keyboard		Keyboard
+Map	Pitch Bend		Pitch Bend
 Map	Channel Pressure		Channel Pressure
 Map	Breath		Breath
 Map	Expression		Expression
@@ -23,8 +28,6 @@ Map	pan-2		Rotary 2
 Map	pan-3		Rotary 3		
 Map	pan-4		Rotary 4		
 Map	preset-jog-wheel		Select Patch Delta
-Map	preset-prev		Select Previous Patch
-Map	preset-next		Select Next Patch
 Map	lcd-1		"Combinator"
 Map	lcd-2		Patch Name
 
