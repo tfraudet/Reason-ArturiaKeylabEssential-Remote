@@ -4,9 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
-
-Version 1.5
+## [1.5] - 2026, December 2026
 
 ### Added
 
@@ -97,3 +95,4 @@ Initial release
 [1.2]: https://github.com/tfraudet/Reason-ArturiaKeylabEssential-Remote/releases/tag/1.2
 [1.3]: https://github.com/tfraudet/Reason-ArturiaKeylabEssential-Remote/releases/tag/1.3
 [1.4]: https://github.com/tfraudet/Reason-ArturiaKeylabEssential-Remote/releases/tag/1.4
+[1.5]: https://github.com/tfraudet/Reason-ArturiaKeylabEssential-Remote/releases/tag/1.5
