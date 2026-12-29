@@ -1,7 +1,7 @@
 --[[
 	Surface:	Keyboard Arturia Keylab 61 Essential
 	Developer:	Thierry Fraudet
-	Version:	1.5
+	Version:	1.6
 	Date:		28/12/2026
 
 ]]
@@ -37,9 +37,16 @@ end
 -- value in Reason. Moves are ignored until the fader reaches or crosses that value.
 -- ---------------------------------------------------------------------------
 g_pickup = {}
+g_fader_position = {}		-- last known position by fader name, several items can depend on the same fader
 
-function pickup_register(name)
-	g_pickup[g_index[name]] = { picked = false, position = nil, moved_at = -PICKUP_GRACE_MS, name = nil }
+function pickup_register(name, fader)
+	g_pickup[g_index[name]] = { picked = false, fader = fader, moved_at = -PICKUP_GRACE_MS, name = nil }
+end
+
+-- Is the fader already at the value of the item in Reason?
+function pickup_in_place(item_index)
+	local position = g_fader_position[g_pickup[item_index].fader]
+	return position ~= nil and math.abs(position - remote.get_item_value(item_index)) <= PICKUP_TOLERANCE
 end
 
 -- Called for each fader move, return true if the move must be ignored
@@ -49,8 +56,8 @@ function pickup_blocks(item_index, value)
 		return false
 	end
 
-	local previous = control.position
-	control.position = value
+	local previous = g_fader_position[control.fader]
+	g_fader_position[control.fader] = value
 	if not remote.is_item_enabled(item_index) then
 		control.picked = false
 		return false
@@ -87,8 +94,7 @@ function pickup_host_change(item_index)
 	local is_echo = name == control.name and (remote.get_time_ms() - control.moved_at) < PICKUP_GRACE_MS
 	control.name = name
 	if not is_echo then
-		control.picked = control.position ~= nil
-			and math.abs(control.position - remote.get_item_value(item_index)) <= PICKUP_TOLERANCE
+		control.picked = pickup_in_place(item_index)
 	end
 end
 
@@ -142,6 +148,159 @@ function deliver_display(ret_events)
 		g_delivered_line2 = g_display_line2
 		table.insert(ret_events, make_lcd_midi_message(g_display_line1, g_display_line2))
 	end
+end
+
+-- ---------------------------------------------------------------------------
+-- Bassline Generator: the faders and encoders follow the pattern selected in Reason. Each of them has one
+-- item by pattern ("fader-1-p1" to "fader-1-p8"...) and the codec uses the one of the selected pattern.
+-- This is active when the item "pattern" is mapped. Its value is 1 to 8, or 0 if no pattern is selected.
+-- The master encoder also changes it: Reason refuses a map with two items for the same parameter.
+-- ---------------------------------------------------------------------------
+PATTERN_COUNT = 8
+g_pattern_selected = 0
+g_pattern_edited = 1		-- the last selected pattern, still edited when no pattern is selected
+g_pattern_moved_at = {}		-- time of the last move by control name
+g_pattern_to_send = {}		-- names of the controls whose value must be sent to the keyboard
+g_pattern_items = {}		-- item index -> { control name, pattern }
+
+-- Control change number of each control
+g_pattern_cc = {
+	[73] = "fader-1", [75] = "fader-2", [79] = "fader-3", [72] = "fader-4",
+	[80] = "fader-5", [81] = "fader-6", [82] = "fader-7", [83] = "fader-8",
+	[74] = "pan-1", [71] = "pan-2", [76] = "pan-3", [77] = "pan-4",
+	[93] = "pan-5", [18] = "pan-6", [19] = "pan-7", [16] = "pan-8",
+}
+
+function pattern_item(name, pattern)
+	return g_index[name.."-p"..pattern]
+end
+
+function pattern_add_items(items)
+	table.insert(items, {name="pattern", input="value", output="value", min=0, max=PATTERN_COUNT})
+	for pattern=1,PATTERN_COUNT do
+		for cc,name in pairs(g_pattern_cc) do
+			table.insert(items, {name=name.."-p"..pattern, input="value", output="value", min=0, max=127})
+		end
+	end
+end
+
+function pattern_register()
+	for pattern=1,PATTERN_COUNT do
+		for cc,name in pairs(g_pattern_cc) do
+			local item_index = pattern_item(name, pattern)
+			g_feedback_items[item_index] = true
+			g_pattern_items[item_index] = { name = name, pattern = pattern }
+			if g_fader_cc[cc] ~= nil then
+				pickup_register(name.."-p"..pattern, name)
+			end
+		end
+	end
+end
+
+function pattern_is_active()
+	return remote.is_item_enabled(g_index["pattern"])
+end
+
+-- Ask to send the value of a control to the keyboard, except if it is the echo of a move: it would hold back
+-- an encoder on a parameter with few values
+function pattern_send(name)
+	local moved_at = g_pattern_moved_at[name]
+	if moved_at == nil or remote.get_time_ms() - moved_at >= PICKUP_GRACE_MS then
+		g_pattern_to_send[name] = true
+	end
+end
+
+-- A pattern has been selected, from the keyboard or in Reason
+function pattern_set(value)
+	g_pattern_selected = value
+	if value >= 1 and value <= PATTERN_COUNT then
+		g_pattern_edited = value
+	end
+	pattern_send("master-pan")
+	for cc,name in pairs(g_pattern_cc) do
+		g_pattern_moved_at[name] = nil
+		g_pattern_to_send[name] = true
+		local item_index = pattern_item(name, g_pattern_edited)
+		if g_pickup[item_index] ~= nil then
+			g_pickup[item_index].picked = pickup_in_place(item_index)
+		end
+	end
+end
+
+function pattern_select(event, pattern)
+	remote.handle_input({ time_stamp=event.time_stamp, item=g_index["pattern"], value=pattern })
+	pattern_set(pattern)
+end
+
+-- Handle the Part1/Part2 buttons, the faders and the encoders. Return true if the event has been used
+function pattern_process_midi(event)
+	if event[2] == 22 or event[2] == 23 then	-- 16 and 17, Part1/Next and Part2/Prev
+		if event[3] > 0 then
+			local pattern = g_pattern_selected + 1
+			if event[2] == 23 then
+				pattern = g_pattern_selected - 1
+			end
+			if pattern > PATTERN_COUNT then
+				pattern = 1
+			elseif pattern < 1 then
+				pattern = PATTERN_COUNT
+			end
+			g_pattern_moved_at["master-pan"] = nil
+			pattern_select(event, pattern)
+		end
+		return true
+	end
+	if event[2] == 17 then	-- 11, master-pan
+		g_pattern_moved_at["master-pan"] = remote.get_time_ms()
+		local pattern = math.floor(event[3] * PATTERN_COUNT / 127 + 0.5)
+		if pattern ~= g_pattern_selected then
+			pattern_select(event, pattern)
+		end
+		return true
+	end
+
+	local name = g_pattern_cc[event[2]]
+	if name == nil then
+		return false
+	end
+	local item_index = pattern_item(name, g_pattern_edited)
+	if not pickup_blocks(item_index, event[3]) then
+		g_pattern_moved_at[name] = remote.get_time_ms()
+		remote.handle_input({ time_stamp=event.time_stamp, item=item_index, value=event[3] })
+		remote_on_auto_input(item_index)
+	end
+	return true
+end
+
+-- Called for each change reported by Reason
+function pattern_host_change(item_index)
+	if item_index == g_index["pattern"] then
+		if pattern_is_active() then
+			pattern_set(remote.get_item_value(item_index))
+		end
+		return
+	end
+	local control = g_pattern_items[item_index]
+	if control ~= nil and control.pattern == g_pattern_edited then
+		pattern_send(control.name)
+	end
+end
+
+-- Send the values of the pattern to the keyboard, as the auto outputs do for the other devices
+function pattern_deliver(ret_events)
+	if pattern_is_active() then
+		if g_pattern_to_send["master-pan"] then
+			local position = math.floor(g_pattern_selected * 127 / PATTERN_COUNT + 0.5)
+			table.insert(ret_events, remote.make_midi("b0 11 xx", { x=position }))
+		end
+		for cc,name in pairs(g_pattern_cc) do
+			local item_index = pattern_item(name, g_pattern_edited)
+			if g_pattern_to_send[name] and remote.is_item_enabled(item_index) then
+				table.insert(ret_events, remote.make_midi(string.format("b0 %02x xx", cc), { x=remote.get_item_value(item_index) }))
+			end
+		end
+	end
+	g_pattern_to_send = {}
 end
 
 function remote_init(manufacturer, model)
@@ -250,11 +409,13 @@ function remote_init(manufacturer, model)
 		{name="master-pan-var-d", input="value", output="value", min=0, max=127},
 
 	}
+	table.insert(items, {name="variation", output="text"})	-- active keyboard shortcut variation: "1/2"
+	pattern_add_items(items)
 	remote.define_items(items)
 
 	build_index(items)
 	for cc,name in pairs(g_fader_cc) do
-		pickup_register(name)
+		pickup_register(name, name)
 		g_feedback_items[g_index[name]] = true
 	end
 	for i,suffix in ipairs({"", "-var-a", "-var-b", "-var-c", "-var-d"}) do
@@ -263,6 +424,7 @@ function remote_init(manufacturer, model)
 		end
 		g_feedback_items[g_index["master-pan"..suffix]] = true
 	end
+	pattern_register()
 
 	local inputs = {
 		{pattern="e? xx yy", name="Pitch Bend", value="y*128 + x"},
@@ -406,10 +568,35 @@ function jog_wheel_as_buttons(event, value, prev_name, next_name)
 	remote.handle_input({ time_stamp=event.time_stamp, item=item_index, value=0 })
 end
 
+-- Return true if there is no variation after (Part1/Next) or before (Part2/Prev) the active one. The press must then
+-- be ignored: Reason would count it, and as many presses on the other button would be needed to come back.
+function variation_blocks(event)
+	if event[3] == 0 or not remote.is_item_enabled(g_index["variation"]) then
+		return false
+	end
+	local text = remote.get_item_text_value(g_index["variation"]) or ""
+	local first, last, active, total = string.find(text, "^(%d+)/(%d+)$")
+	if first == nil then
+		return false
+	end
+	if event[2] == 22 then		-- 16, Part1/Next
+		return tonumber(active) >= tonumber(total)
+	end
+	return tonumber(active) <= 1
+end
+
 function remote_process_midi(event)  -- handle incoming midi event
 	-- only control changes need a specific processing
 	if event[1] < 176 or event[1] > 191 then
 		return false
+	end
+
+	if pattern_is_active() and pattern_process_midi(event) then
+		return true
+	end
+
+	if event[2] == 22 or event[2] == 23 then	-- 16 and 17, Part1/Next and Part2/Prev
+		return variation_blocks(event)
 	end
 
 	local fader = g_fader_cc[event[2]]
@@ -492,12 +679,18 @@ function remote_set_state(changed_items) --handle incoming changes sent by Reaso
 		end
 
 		pickup_host_change(item_index)
+		pattern_host_change(item_index)
+	end
+
+	if string.starts(g_lcd_line1_new_text,"Bassline") and pattern_is_active() then
+		g_lcd_line1_new_text = "Bassline (P"..g_pattern_edited..")"
 	end
 	update_display()
 end
 
 function remote_deliver_midi(max_bytes, port)
 	local ret_events={}
+	pattern_deliver(ret_events)
 	deliver_display(ret_events)
 	return ret_events
 end

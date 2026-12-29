@@ -2,7 +2,7 @@ Propellerhead Remote Mapping File
 File Format Version	1.0.0
 Control Surface Manufacturer	Arturia
 Control Surface Model	Keylab61 Essential
-Map Version	1.5.0
+Map Version	1.6.0
 
 //This is a remote map template for the Arturia KEYLAB61 Essential Keyboard and Reason 13
 
@@ -10,6 +10,9 @@ Scope	Propellerheads	Reason Document
 //	Control Surface Item	Key	Remotable Item	Scale	Mode
 Map	part1-next		Select Next Keyboard Shortcut Variation
 Map	part2-prev		Select Previous Keyboard Shortcut Variation
+
+//Reason keeps counting when Part1 is pressed on the last variation. In each device with variations, the item "variation"
+//gives the active one ("1/2", "2/2") to the codec, which ignores the extra presses.
 
 Scope	Propellerheads	Master Keyboard			
 //	Control Surface Item	Key	Remotable Item	Scale	Mode
@@ -33,6 +36,8 @@ Map	lcd-2		Patch Name
 
 Scope	Propellerheads	Mixer 14:2
 Define Group	Keyboard Shortcut Variations	Ch1-8	Ch9-14
+Map	variation		"1/2"			Ch1-8
+Map	variation		"2/2"			Ch9-14
 //Define Group	Channels	Ch1-8	Ch9-14
 
 //	Control Surface Item	Key	Remotable Item	Scale	Mode	Group
@@ -78,6 +83,8 @@ Map	lcd-2		"Ch9-14"			Ch9-14
 
 Scope	Propellerheads	Line Mixer 6:2			
 Define Group	Keyboard Shortcut Variations	Level-Pan	Aux
+Map	variation		"1/2"			Level-Pan
+Map	variation		"2/2"			Aux
 //Define Group	Target	Level-Pan	Aux
 
 //	Control Surface Item	Key	Remotable Item	Scale	Mode
@@ -186,6 +193,8 @@ Map	lcd-2		Patch Name
 
 Scope	Propellerheads	Malstrom Graintable Synthesizer
 Define Group	Keyboard Shortcut Variations	OscA	OscB
+Map	variation		"1/2"			OscA
+Map	variation		"2/2"			OscB
 
 //	Control Surface Item	Key	Remotable Item	Scale	Mode
 Map	master-volume		Master Level
@@ -292,6 +301,8 @@ Map	lcd-2		Patch Name
 
 Scope	Propellerheads	Redrum Drum Computer
 Define Group	Keyboard Shortcut Variations	Channel 1 to 8	Channel 9 to 10
+Map	variation		"1/2"			Channel 1 to 8
+Map	variation		"2/2"			Channel 9 to 10
 //Define Group	Channels	Channel 1 to 8	Channel 9 to 10
 
 //	Control Surface Item	Key	Remotable Item	Scale	Mode
@@ -329,6 +340,8 @@ Map	lcd-2		Patch Name
 
 Scope	Propellerheads	Kong Drum Designer
 Define Group	Keyboard Shortcut Variations	Channel 1 to 8	Channel 9 to 16
+Map	variation		"1/2"			Channel 1 to 8
+Map	variation		"2/2"			Channel 9 to 16
 //Define Group	Channels	Channel 1 to 8	Channel 9 to 16
 
 //	Control Surface Item	Key	Remotable Item	Scale	Mode
@@ -380,6 +393,9 @@ Map	lcd-2		Patch Name
 
 Scope	Propellerhead Software	se.propellerheads.Europa
 Define Group	Keyboard Shortcut Variations	Osc1	Osc2	Osc3
+Map	variation		"1/3"			Osc1
+Map	variation		"2/3"			Osc2
+Map	variation		"3/3"			Osc3
 //Define Group	Channels	Osc1	Osc2	Osc3
 
 //	Control Surface Item	Key	Remotable Item	Scale	Mode
@@ -561,6 +577,8 @@ Map	lcd-2		Patch Name
 
 Scope	Propellerhead Software	se.propellerheads.DMFC
 Define Group	Keyboard Shortcut Variations	Level	FX
+Map	variation		"1/2"			Level
+Map	variation		"2/2"			FX
 //Define Group	Target	Level	FX
 
 //	Control Surface Item	Key	Remotable Item	Scale	Mode
@@ -640,6 +658,10 @@ Map	lcd-2		"Bank x / Pat. y"
 
 Scope	Propellerheads	Alligator
 Define Group	Keyboard Shortcut Variations	global	filter1	filter2	filter3
+Map	variation		"1/4"			global
+Map	variation		"2/4"			filter1
+Map	variation		"3/4"			filter2
+Map	variation		"4/4"			filter3
 //Define Group	Target	global	filter1	filter2	filter3
 
 //	Control Surface Item	Key	Remotable Item	Scale	Mode
@@ -846,6 +868,10 @@ Map	lcd-2		Patch Name
 Scope	Propellerheads	BV512 Digital Vocoder
 
 Define Group	Keyboard Shortcut Variations	Band Lv 1-8	Band Lv 9-16	Band Lv 17-24	Band Lv 25-32
+Map	variation		"1/4"			Band Lv 1-8
+Map	variation		"2/4"			Band Lv 9-16
+Map	variation		"3/4"			Band Lv 17-24
+Map	variation		"4/4"			Band Lv 25-32
 //Define Group	Target	Band Lv 1-8	Band Lv 9-16	Band Lv 17-24	Band Lv 25-32
 
 //	Control Surface Item	Key	Remotable Item	Scale	Mode
@@ -1239,6 +1265,8 @@ Map	lcd-2		Patch Name
 
 Scope	Synapse Audio	com.synapseAudioSoftware.Antidote
 Define Group	Keyboard Shortcut Variations	Osc1	Osc2
+Map	variation		"1/2"			Osc1
+Map	variation		"2/2"			Osc2
 //Define Group	Target	Osc1	Osc2
 //	Control Surface Item	Key	Remotable Item	Scale	Mode
 //Map	part1-next		Target=Osc2			Osc1
@@ -1462,6 +1490,328 @@ Map	preset-jog-wheel		Select Patch Delta
 Map	lcd-1		"Beat Map"
 Map	lcd-2		Patch Name
 
+Scope	Propellerhead Software	se.propellerheads.Bassline
+
+//	Control Surface Item	Key	Remotable Item	Scale	Mode
+Map	pattern		Pattern Select
+Map	left-arrow		On
+
+Map	fader-1-p1		Pattern 1 OnBeat Velocity
+Map	fader-2-p1		Pattern 1 OnBeat Note Length
+Map	fader-3-p1		Pattern 1 OnBeat Variator Amount
+Map	fader-4-p1		Pattern 1 OnBeat Variator Shape
+Map	fader-5-p1		Pattern 1 OffBeat Velocity
+Map	fader-6-p1		Pattern 1 OffBeat Note Length
+Map	fader-7-p1		Pattern 1 OffBeat Variator Amount
+Map	fader-8-p1		Pattern 1 OffBeat Variator Shape
+Map	pan-1-p1		Pattern 1 OnBeat Source
+Map	pan-2-p1		Pattern 1 OffBeat Source
+Map	pan-3-p1		Pattern 1 Steps
+Map	pan-4-p1		Pattern 1 Rate
+Map	pan-5-p1		Pattern 1 Shuffle
+Map	pan-6-p1		Pattern 1 Shift
+Map	pan-7-p1		Pattern 1 Root Note
+Map	pan-8-p1		Pattern 1 Note Range
+
+Map	fader-1-p2		Pattern 2 OnBeat Velocity
+Map	fader-2-p2		Pattern 2 OnBeat Note Length
+Map	fader-3-p2		Pattern 2 OnBeat Variator Amount
+Map	fader-4-p2		Pattern 2 OnBeat Variator Shape
+Map	fader-5-p2		Pattern 2 OffBeat Velocity
+Map	fader-6-p2		Pattern 2 OffBeat Note Length
+Map	fader-7-p2		Pattern 2 OffBeat Variator Amount
+Map	fader-8-p2		Pattern 2 OffBeat Variator Shape
+Map	pan-1-p2		Pattern 2 OnBeat Source
+Map	pan-2-p2		Pattern 2 OffBeat Source
+Map	pan-3-p2		Pattern 2 Steps
+Map	pan-4-p2		Pattern 2 Rate
+Map	pan-5-p2		Pattern 2 Shuffle
+Map	pan-6-p2		Pattern 2 Shift
+Map	pan-7-p2		Pattern 2 Root Note
+Map	pan-8-p2		Pattern 2 Note Range
+
+Map	fader-1-p3		Pattern 3 OnBeat Velocity
+Map	fader-2-p3		Pattern 3 OnBeat Note Length
+Map	fader-3-p3		Pattern 3 OnBeat Variator Amount
+Map	fader-4-p3		Pattern 3 OnBeat Variator Shape
+Map	fader-5-p3		Pattern 3 OffBeat Velocity
+Map	fader-6-p3		Pattern 3 OffBeat Note Length
+Map	fader-7-p3		Pattern 3 OffBeat Variator Amount
+Map	fader-8-p3		Pattern 3 OffBeat Variator Shape
+Map	pan-1-p3		Pattern 3 OnBeat Source
+Map	pan-2-p3		Pattern 3 OffBeat Source
+Map	pan-3-p3		Pattern 3 Steps
+Map	pan-4-p3		Pattern 3 Rate
+Map	pan-5-p3		Pattern 3 Shuffle
+Map	pan-6-p3		Pattern 3 Shift
+Map	pan-7-p3		Pattern 3 Root Note
+Map	pan-8-p3		Pattern 3 Note Range
+
+Map	fader-1-p4		Pattern 4 OnBeat Velocity
+Map	fader-2-p4		Pattern 4 OnBeat Note Length
+Map	fader-3-p4		Pattern 4 OnBeat Variator Amount
+Map	fader-4-p4		Pattern 4 OnBeat Variator Shape
+Map	fader-5-p4		Pattern 4 OffBeat Velocity
+Map	fader-6-p4		Pattern 4 OffBeat Note Length
+Map	fader-7-p4		Pattern 4 OffBeat Variator Amount
+Map	fader-8-p4		Pattern 4 OffBeat Variator Shape
+Map	pan-1-p4		Pattern 4 OnBeat Source
+Map	pan-2-p4		Pattern 4 OffBeat Source
+Map	pan-3-p4		Pattern 4 Steps
+Map	pan-4-p4		Pattern 4 Rate
+Map	pan-5-p4		Pattern 4 Shuffle
+Map	pan-6-p4		Pattern 4 Shift
+Map	pan-7-p4		Pattern 4 Root Note
+Map	pan-8-p4		Pattern 4 Note Range
+
+Map	fader-1-p5		Pattern 5 OnBeat Velocity
+Map	fader-2-p5		Pattern 5 OnBeat Note Length
+Map	fader-3-p5		Pattern 5 OnBeat Variator Amount
+Map	fader-4-p5		Pattern 5 OnBeat Variator Shape
+Map	fader-5-p5		Pattern 5 OffBeat Velocity
+Map	fader-6-p5		Pattern 5 OffBeat Note Length
+Map	fader-7-p5		Pattern 5 OffBeat Variator Amount
+Map	fader-8-p5		Pattern 5 OffBeat Variator Shape
+Map	pan-1-p5		Pattern 5 OnBeat Source
+Map	pan-2-p5		Pattern 5 OffBeat Source
+Map	pan-3-p5		Pattern 5 Steps
+Map	pan-4-p5		Pattern 5 Rate
+Map	pan-5-p5		Pattern 5 Shuffle
+Map	pan-6-p5		Pattern 5 Shift
+Map	pan-7-p5		Pattern 5 Root Note
+Map	pan-8-p5		Pattern 5 Note Range
+
+Map	fader-1-p6		Pattern 6 OnBeat Velocity
+Map	fader-2-p6		Pattern 6 OnBeat Note Length
+Map	fader-3-p6		Pattern 6 OnBeat Variator Amount
+Map	fader-4-p6		Pattern 6 OnBeat Variator Shape
+Map	fader-5-p6		Pattern 6 OffBeat Velocity
+Map	fader-6-p6		Pattern 6 OffBeat Note Length
+Map	fader-7-p6		Pattern 6 OffBeat Variator Amount
+Map	fader-8-p6		Pattern 6 OffBeat Variator Shape
+Map	pan-1-p6		Pattern 6 OnBeat Source
+Map	pan-2-p6		Pattern 6 OffBeat Source
+Map	pan-3-p6		Pattern 6 Steps
+Map	pan-4-p6		Pattern 6 Rate
+Map	pan-5-p6		Pattern 6 Shuffle
+Map	pan-6-p6		Pattern 6 Shift
+Map	pan-7-p6		Pattern 6 Root Note
+Map	pan-8-p6		Pattern 6 Note Range
+
+Map	fader-1-p7		Pattern 7 OnBeat Velocity
+Map	fader-2-p7		Pattern 7 OnBeat Note Length
+Map	fader-3-p7		Pattern 7 OnBeat Variator Amount
+Map	fader-4-p7		Pattern 7 OnBeat Variator Shape
+Map	fader-5-p7		Pattern 7 OffBeat Velocity
+Map	fader-6-p7		Pattern 7 OffBeat Note Length
+Map	fader-7-p7		Pattern 7 OffBeat Variator Amount
+Map	fader-8-p7		Pattern 7 OffBeat Variator Shape
+Map	pan-1-p7		Pattern 7 OnBeat Source
+Map	pan-2-p7		Pattern 7 OffBeat Source
+Map	pan-3-p7		Pattern 7 Steps
+Map	pan-4-p7		Pattern 7 Rate
+Map	pan-5-p7		Pattern 7 Shuffle
+Map	pan-6-p7		Pattern 7 Shift
+Map	pan-7-p7		Pattern 7 Root Note
+Map	pan-8-p7		Pattern 7 Note Range
+
+Map	fader-1-p8		Pattern 8 OnBeat Velocity
+Map	fader-2-p8		Pattern 8 OnBeat Note Length
+Map	fader-3-p8		Pattern 8 OnBeat Variator Amount
+Map	fader-4-p8		Pattern 8 OnBeat Variator Shape
+Map	fader-5-p8		Pattern 8 OffBeat Velocity
+Map	fader-6-p8		Pattern 8 OffBeat Note Length
+Map	fader-7-p8		Pattern 8 OffBeat Variator Amount
+Map	fader-8-p8		Pattern 8 OffBeat Variator Shape
+Map	pan-1-p8		Pattern 8 OnBeat Source
+Map	pan-2-p8		Pattern 8 OffBeat Source
+Map	pan-3-p8		Pattern 8 Steps
+Map	pan-4-p8		Pattern 8 Rate
+Map	pan-5-p8		Pattern 8 Shuffle
+Map	pan-6-p8		Pattern 8 Shift
+Map	pan-7-p8		Pattern 8 Root Note
+Map	pan-8-p8		Pattern 8 Note Range
+
+Map	preset-jog-wheel		Select Patch Delta
+Map	lcd-1		"Bassline"
+Map	lcd-2		Patch Name
+
+Scope	Propellerhead Software	se.propellerheads.ChordSequencer
+Define Group	Keyboard Shortcut Variations	A	B
+Map	variation		"1/2"			A
+Map	variation		"2/2"			B
+
+//	Control Surface Item	Key	Remotable Item	Scale	Mode
+Map	master-pan		Pattern Select
+Map	left-arrow		On
+Map	cat-jog-wheel		Octave Shift
+
+Map	fader-1		P1 Velocity Adjust			A
+Map	fader-2		P2 Velocity Adjust			A
+Map	fader-3		P3 Velocity Adjust			A
+Map	fader-4		P4 Velocity Adjust			A
+Map	fader-5		P5 Velocity Adjust			A
+Map	fader-6		P6 Velocity Adjust			A
+Map	fader-7		P7 Velocity Adjust			A
+Map	fader-8		P8 Velocity Adjust			A
+Map	pan-1		P1 Humanize Velocity			A
+Map	pan-2		P2 Humanize Velocity			A
+Map	pan-3		P3 Humanize Velocity			A
+Map	pan-4		P4 Humanize Velocity			A
+Map	pan-5		P5 Humanize Velocity			A
+Map	pan-6		P6 Humanize Velocity			A
+Map	pan-7		P7 Humanize Velocity			A
+Map	pan-8		P8 Humanize Velocity			A
+
+Map	fader-1		P1 Remove Bass Below Note			B
+Map	fader-2		P2 Remove Bass Below Note			B
+Map	fader-3		P3 Remove Bass Below Note			B
+Map	fader-4		P4 Remove Bass Below Note			B
+Map	fader-5		P5 Remove Bass Below Note			B
+Map	fader-6		P6 Remove Bass Below Note			B
+Map	fader-7		P7 Remove Bass Below Note			B
+Map	fader-8		P8 Remove Bass Below Note			B
+Map	pan-1		P1 Humanize Timing			B
+Map	pan-2		P2 Humanize Timing			B
+Map	pan-3		P3 Humanize Timing			B
+Map	pan-4		P4 Humanize Timing			B
+Map	pan-5		P5 Humanize Timing			B
+Map	pan-6		P6 Humanize Timing			B
+Map	pan-7		P7 Humanize Timing			B
+Map	pan-8		P8 Humanize Timing			B
+
+Map	preset-jog-wheel		Select Patch Delta
+Map	lcd-1		"Chord Seq (A)"			A
+Map	lcd-1		"Chord Seq (B)"			B
+Map	lcd-2		Patch Name
+
+Scope	Propellerhead Software	se.propellerheads.QuadNoteGenerator
+Define Group	Keyboard Shortcut Variations	L1	L2	L3	L4
+Map	variation		"1/4"			L1
+Map	variation		"2/4"			L2
+Map	variation		"3/4"			L3
+Map	variation		"4/4"			L4
+
+//	Control Surface Item	Key	Remotable Item	Scale	Mode
+Map	master-volume		Master Vary
+Map	master-pan		Base Key
+Map	pan-8		Output Octave
+
+Map	fader-1		Line 1 Velocity			L1
+Map	fader-2		Line 1 Note Length			L1
+Map	fader-3		Line 1 Pitch Range Up			L1
+Map	fader-4		Line 1 Pitch Range Down			L1
+Map	fader-5		Line 1 Pitch Vary			L1
+Map	fader-6		Line 1 Rhythm Vary			L1
+Map	fader-7		Line 1 Velocity Vary			L1
+Map	fader-8		Line 1 Note Length Vary			L1
+Map	pan-1		Line 1 Rate			L1
+Map	pan-2		Line 1 Steps			L1
+Map	pan-3		Line 1 Rhythm Pattern			L1
+Map	pan-4		Line 1 Rhythm Shift			L1
+Map	pan-5		Line 1 Rhythm Bias			L1
+Map	pan-6		Line 1 Pitch Spread			L1
+Map	left-arrow		Line 1 On			L1
+
+Map	fader-1		Line 2 Velocity			L2
+Map	fader-2		Line 2 Note Length			L2
+Map	fader-3		Line 2 Pitch Range Up			L2
+Map	fader-4		Line 2 Pitch Range Down			L2
+Map	fader-5		Line 2 Pitch Vary			L2
+Map	fader-6		Line 2 Rhythm Vary			L2
+Map	fader-7		Line 2 Velocity Vary			L2
+Map	fader-8		Line 2 Note Length Vary			L2
+Map	pan-1		Line 2 Rate			L2
+Map	pan-2		Line 2 Steps			L2
+Map	pan-3		Line 2 Rhythm Pattern			L2
+Map	pan-4		Line 2 Rhythm Shift			L2
+Map	pan-5		Line 2 Rhythm Bias			L2
+Map	pan-6		Line 2 Pitch Spread			L2
+Map	pan-7		Line 2 Pitch Offset			L2
+Map	left-arrow		Line 2 On			L2
+
+Map	fader-1		Line 3 Velocity			L3
+Map	fader-2		Line 3 Note Length			L3
+Map	fader-3		Line 3 Pitch Range Up			L3
+Map	fader-4		Line 3 Pitch Range Down			L3
+Map	fader-5		Line 3 Pitch Vary			L3
+Map	fader-6		Line 3 Rhythm Vary			L3
+Map	fader-7		Line 3 Velocity Vary			L3
+Map	fader-8		Line 3 Note Length Vary			L3
+Map	pan-1		Line 3 Rate			L3
+Map	pan-2		Line 3 Steps			L3
+Map	pan-3		Line 3 Rhythm Pattern			L3
+Map	pan-4		Line 3 Rhythm Shift			L3
+Map	pan-5		Line 3 Rhythm Bias			L3
+Map	pan-6		Line 3 Pitch Spread			L3
+Map	pan-7		Line 3 Pitch Offset			L3
+Map	left-arrow		Line 3 On			L3
+
+Map	fader-1		Line 4 Velocity			L4
+Map	fader-2		Line 4 Note Length			L4
+Map	fader-3		Line 4 Pitch Range Up			L4
+Map	fader-4		Line 4 Pitch Range Down			L4
+Map	fader-5		Line 4 Pitch Vary			L4
+Map	fader-6		Line 4 Rhythm Vary			L4
+Map	fader-7		Line 4 Velocity Vary			L4
+Map	fader-8		Line 4 Note Length Vary			L4
+Map	pan-1		Line 4 Rate			L4
+Map	pan-2		Line 4 Steps			L4
+Map	pan-3		Line 4 Rhythm Pattern			L4
+Map	pan-4		Line 4 Rhythm Shift			L4
+Map	pan-5		Line 4 Rhythm Bias			L4
+Map	pan-6		Line 4 Pitch Spread			L4
+Map	pan-7		Line 4 Pitch Offset			L4
+Map	left-arrow		Line 4 On			L4
+
+Map	preset-jog-wheel		Select Patch Delta
+Map	lcd-1		"Quad Note (L1)"			L1
+Map	lcd-1		"Quad Note (L2)"			L2
+Map	lcd-1		"Quad Note (L3)"			L3
+Map	lcd-1		"Quad Note (L4)"			L4
+Map	lcd-2		Patch Name
+
+Scope	Propellerhead Software	se.propellerheads.NoteTool
+//	Control Surface Item	Key	Remotable Item	Scale	Mode
+Map	fader-1		Low Key
+Map	fader-2		High Key
+Map	fader-3		Low Velocity
+Map	fader-4		High Velocity
+Map	pan-1		Pitch Offset
+Map	pan-2		Octave Offset
+Map	pan-3		Velocity Offset
+Map	pan-4		Note Length
+Map	pan-5		Max Notes
+Map	left-arrow		On
+Map	right-arrow		Hold On
+
+Map	preset-jog-wheel		Select Patch Delta
+Map	lcd-1		"Note Tool"
+Map	lcd-2		Patch Name
+
+Scope	Propellerhead Software	se.propellerheads.RandomTool
+//	Control Surface Item	Key	Remotable Item	Scale	Mode
+Map	master-volume		Random Chance (Synced)
+Map	master-pan		Conditional Steps
+Map	fader-1		Probability
+Map	fader-2		Random Pitch Chance
+Map	fader-3		Random Velocity Chance
+Map	fader-4		Random Length Chance
+Map	pan-1		Random Pitch Mode
+Map	pan-2		Random Octaves
+Map	pan-3		Random Semitones
+Map	pan-4		Random Velocity Mode
+Map	pan-5		Random Velocity Offset
+Map	pan-6		Random Length Mode
+Map	pan-7		Random Length Min
+Map	pan-8		Random Length Max
+Map	left-arrow		On
+Map	right-arrow		Conditional On
+
+Map	preset-jog-wheel		Select Patch Delta
+Map	lcd-1		"Random Tool"
+Map	lcd-2		Patch Name
+
 Scope	Propellerhead Software	se.propellerheads.ElectricGuitaristPopC
 //	Control Surface Item	Key	Remotable Item	Scale	Mode
 
@@ -1553,6 +1903,14 @@ Map	lcd-2		Patch Name
 
 Scope	Propellerhead Software	se.propellerheads.Mimic
 Define Group	Keyboard Shortcut Variations	Slot1	Slot2	Slot3	Slot4	Slot5	Slot6	Slot7	Slot8
+Map	variation		"1/8"			Slot1
+Map	variation		"2/8"			Slot2
+Map	variation		"3/8"			Slot3
+Map	variation		"4/8"			Slot4
+Map	variation		"5/8"			Slot5
+Map	variation		"6/8"			Slot6
+Map	variation		"7/8"			Slot7
+Map	variation		"8/8"			Slot8
 
 //	Control Surface Item	Key	Remotable Item	Scale	Mode
 Map	master-volume		Master Volume
@@ -1699,6 +2057,8 @@ Map	lcd-2		Patch Name
 
 Scope	Propellerhead Software	se.propellerheads.Polytone
 Define Group	Keyboard Shortcut Variations	Layer A	Layer B
+Map	variation		"1/2"			Layer A
+Map	variation		"2/2"			Layer B
 //Define Group	Channels	Layer A	Layer B
 
 //	Control Surface Item	Key	Remotable Item	Scale	Mode

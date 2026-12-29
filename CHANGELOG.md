@@ -6,8 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.6] - 2026, December 29
+
+### Added
+
+* Add mapping for Bassline Generator from Propellerhead Software, the faders and encoders follow the pattern selected in Reason
+* Add mapping for Chord Sequencer from Propellerhead Software
+* Add mapping for Quad Note Generator from Propellerhead Software
+* Add mapping for Note Tool from Propellerhead Software
+* Add mapping for Random Tool from Propellerhead Software
+
+### Changed
+
+* The lint of the remote maps detects a parameter mapped twice in the same device, refused by Reason
+
 ### Fixed
 
+* Part1/Part2 buttons: extra presses on the last or first variation are ignored, they had to be undone with as many presses on the other button
 * Mimic: the right arrow button changes the play mode, the name of the parameter was wrong
 
 ## [1.5] - 2026, December 28
@@ -95,10 +110,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 Initial release
 
-[Unreleased]: https://github.com/tfraudet/Reason-ArturiaKeylabEssential-Remote/compare/1.5...HEAD
+[Unreleased]: https://github.com/tfraudet/Reason-ArturiaKeylabEssential-Remote/compare/1.6...HEAD
 [1.0]: https://github.com/tfraudet/Reason-ArturiaKeylabEssential-Remote/releases/tag/v1.0
 [1.1]: https://github.com/tfraudet/Reason-ArturiaKeylabEssential-Remote/releases/tag/1.1
 [1.2]: https://github.com/tfraudet/Reason-ArturiaKeylabEssential-Remote/releases/tag/1.2
 [1.3]: https://github.com/tfraudet/Reason-ArturiaKeylabEssential-Remote/releases/tag/1.3
 [1.4]: https://github.com/tfraudet/Reason-ArturiaKeylabEssential-Remote/releases/tag/1.4
 [1.5]: https://github.com/tfraudet/Reason-ArturiaKeylabEssential-Remote/releases/tag/1.5
+[1.6]: https://github.com/tfraudet/Reason-ArturiaKeylabEssential-Remote/releases/tag/1.6

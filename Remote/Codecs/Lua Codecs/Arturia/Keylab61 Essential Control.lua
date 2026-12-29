@@ -1,7 +1,7 @@
 --[[
 	Surface:	DAW Command Center of Arturia Keylab 61 Essential
 	Developer:	Thierry Fraudet
-	Version:	1.5
+	Version:	1.6
 	Date:		28/12/2026
 
 ]]

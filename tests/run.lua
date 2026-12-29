@@ -107,6 +107,72 @@ for effect, suffix in pairs(first) do
 	equal(host:midi(0xb0, 0x11, 64), "master-pan-var-" .. suffix .. "=64", effect .. " master")
 end
 
+-- Keyboard shortcut variations: the presses after the last one or before the first one are ignored
+host = keyboard()
+host:map("variation", "x", nil, "1/3")
+host:refresh()
+equal(host:midi(0xb0, 0x17, 127), "", "Part2 ignored on the first variation")
+equal(host:midi(0xb0, 0x16, 127), "part1-next=127", "Part1 on the first variation")
+equal(host:midi(0xb0, 0x16, 0), "part1-next=0", "Part1 release")
+host:map("variation", "x", nil, "2/3")
+equal(host:midi(0xb0, 0x16, 127), "part1-next=127", "Part1 on a middle variation")
+equal(host:midi(0xb0, 0x17, 127), "part2-prev=127", "Part2 on a middle variation")
+host:map("variation", "x", nil, "3/3")
+equal(host:midi(0xb0, 0x16, 127), "", "Part1 ignored on the last variation")
+equal(host:midi(0xb0, 0x17, 127), "part2-prev=127", "Part2 on the last variation")
+
+-- Bassline Generator: the controls follow the selected pattern
+host = keyboard()
+equal(host:midi(0xb0, 0x16, 127), "part1-next=127", "Part1 is not changed on the other devices")
+host:map("lcd-1", "x", nil, "Bassline")
+host:map("lcd-2", "Patch Name", nil, "Init")
+host:map("pattern", "Pattern Select", 2)
+for pattern = 1, 8 do
+	host:map("fader-1-p" .. pattern, "Velocity " .. pattern, pattern * 10)
+	host:map("pan-1-p" .. pattern, "Source " .. pattern, pattern)
+end
+local function sent_cc(events, cc)
+	for _, event in ipairs(events) do
+		if event[1] == 0xb0 and event[2] == cc then return event[3] end
+	end
+end
+local events = host:refresh()
+equal(lcd(events), "Bassline (P2)|Init", "bassline pattern on the LCD")
+equal(sent_cc(events, 0x4a), 2, "encoder value sent to the keyboard")
+equal(sent_cc(events, 0x11), 32, "master encoder position sent to the keyboard")
+equal(host:midi(0xb0, 0x11, 33), "", "master encoder still on pattern 2")
+equal(host:midi(0xb0, 0x11, 48), "pattern=3", "master encoder selects pattern 3")
+host:map("pattern", "Pattern Select", 3)
+equal(sent_cc(host:refresh(), 0x11), nil, "master encoder not held back by the echo")
+equal(host:midi(0xb0, 0x11, 127), "pattern=8", "master encoder selects the last pattern")
+host:map("pattern", "Pattern Select", 2)
+host:refresh(1000)
+equal(host:midi(0xb0, 0x4a, 50), "pan-1-p2=50", "encoder on pattern 2")
+host:map("pan-1-p2", "Source 2", 48)
+equal(sent_cc(host:refresh(), 0x4a), nil, "echo of a move not sent back")
+host:refresh(1000)
+host:map("pan-1-p2", "Source 2", 60)
+equal(sent_cc(host:refresh(), 0x4a), 60, "change made in Reason sent")
+equal(host:midi(0xb0, 0x49, 20), "fader-1-p2=20", "fader picked up on pattern 2")
+equal(host:midi(0xb0, 0x16, 127), "pattern=3", "Part1 selects the next pattern")
+equal(host:midi(0xb0, 0x16, 0), "", "Part1 release ignored")
+host:map("pattern", "Pattern Select", 3)
+events = host:refresh()
+equal(lcd(events), "Bassline (P3)|Init", "LCD after Part1")
+equal(sent_cc(events, 0x4a), 3, "encoder value of the new pattern")
+equal(host:midi(0xb0, 0x49, 22), "", "fader not picked up on the new pattern")
+equal(host:midi(0xb0, 0x49, 31), "fader-1-p3=31", "fader picked up when it crosses the value")
+equal(host:midi(0xb0, 0x17, 127), "pattern=2", "Part2 selects the previous pattern")
+equal(host:midi(0xb0, 0x49, 35), "", "fader must be picked up again when coming back to a pattern")
+host:map("pattern", "Pattern Select", 8)
+host:refresh()
+equal(host:midi(0xb0, 0x4a, 5), "pan-1-p8=5", "pattern selected in Reason")
+equal(host:midi(0xb0, 0x16, 127), "pattern=1", "from the last pattern to the first")
+equal(host:midi(0xb0, 0x17, 127), "pattern=8", "from the first pattern to the last")
+host:map("pattern", "Pattern Select", 0)
+host:refresh()
+equal(host:midi(0xb0, 0x4a, 5), "pan-1-p8=5", "last pattern still edited when none is selected")
+
 -- Matrix and RV-7
 for text, expected in pairs({ ["0"] = "Bank A / Pat. 1", ["31"] = "Bank D / Pat. 8", ["-"] = "Bank - / Pat. -", ["32"] = "Bank - / Pat. -" }) do
 	host = keyboard()

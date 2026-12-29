@@ -1,4 +1,4 @@
-version={1,5,0}
+version={1,6,0}
 
 function remote_supported_control_surfaces()
 	local surfaces = {
@@ -8,8 +8,8 @@ function remote_supported_control_surfaces()
 			in_ports={{description="In Port"}},
 			out_ports={{description="Out Port", optional=true}},
 			has_keyboard=false, 
-			setup_info_text="DAW Control surface for the Arturia Keylab 61 Essential, version 1.5 - by Thierry Fraudet - 2026",
-			setup_user_action_text="Reason Remote for Arturia KeyLab 61 Essential DAW Command Center, version 1.5 - by Thierry Fraudet - 2026"
+			setup_info_text="DAW Control surface for the Arturia Keylab 61 Essential, version 1.6 - by Thierry Fraudet - 2026",
+			setup_user_action_text="Reason Remote for Arturia KeyLab 61 Essential DAW Command Center, version 1.6 - by Thierry Fraudet - 2026"
 		},
 	}	
 	return surfaces
