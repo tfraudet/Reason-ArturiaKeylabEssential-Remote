@@ -99,6 +99,8 @@ The first line of the Arturia Keyboard LCD should display "BeatMap" and the seco
 
 ## Mapping with Bassline Generator
 
+![BasslineGenerator](./images/BasslineGenerator.png)
+
 The first line of the Arturia Keyboard LCD should display "Bassline (Pn)" with n between 1 to 8 depending on the pattern selected in Reason, and the second one, the name of the selected patch.
 
 The faders and encoders always control the pattern selected in Reason. Select it with the Part1 and Part2 buttons, with the master pan or in Reason.
@@ -129,6 +131,8 @@ The faders and encoders always control the pattern selected in Reason. Select it
 
 ## Mapping with Chord Sequencer
 
+![ChordSequencer](./images/ChordSequencer.png)
+
 The first line of the Arturia Keyboard LCD should display "Chord Seq (A)" or "Chord Seq (B)" depending which variation is active, and the second one, the name of the selected patch.
 
 | Arturia Keyboard surface | Reason Command | Comment |
@@ -145,6 +149,8 @@ The first line of the Arturia Keyboard LCD should display "Chord Seq (A)" or "Ch
 | Jog Wheel | Select Previous/Next Preset | when "Preset" is selected |
 
 ## Mapping with Quad Note Generator
+
+![QuadNoteGenerator](./images/QuadNoteGenerator.png)
 
 The first line of the Arturia Keyboard LCD should display "Quad Note (Ln)" with n between 1 to 4 depending which variation is active, and the second one, the name of the selected patch.
 
@@ -175,6 +181,8 @@ The first line of the Arturia Keyboard LCD should display "Quad Note (Ln)" with 
 
 ## Mapping with Note Tool
 
+![NoteTool](./images/NoteTool.png)
+
 The first line of the Arturia Keyboard LCD should display "Note Tool" and the second one, the name of the selected patch.
 
 | Arturia Keyboard surface | Reason Command | Comment |
@@ -193,6 +201,8 @@ The first line of the Arturia Keyboard LCD should display "Note Tool" and the se
 | Jog Wheel | Select Previous/Next Preset | when "Preset" is selected |
 
 ## Mapping with Random Tool
+
+![RandomTool](./images/RandomTool.png)
 
 The first line of the Arturia Keyboard LCD should display "Random Tool" and the second one, the name of the selected patch.
 
